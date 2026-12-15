@@ -474,6 +474,11 @@ class App(BaseHTTPRequestHandler):
         self.staff()
         if parts == ['logout'] and data is not None:
             return self.reply({}, headers=[('Set-Cookie', 'katani_staff=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict')])
+        if parts == ['history'] and data is None:
+            export_order_history(db)
+            csv_path = ROOT.parent / 'OrderHistory' / 'order_history.csv'
+            return self.reply(csv_path.read_bytes(), content_type='text/csv; charset=utf-8-sig',
+                              headers=(('Content-Disposition', 'attachment; filename="order_history.csv"'),))
         if parts == ['board'] and data is None:
             tables = []
             for row in db.execute('SELECT number FROM tables ORDER BY number'):
