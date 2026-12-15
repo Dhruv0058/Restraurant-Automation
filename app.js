@@ -637,7 +637,9 @@ async function staff() {
             await update(true);
           }), soldSet.has(d.id) ? {class: 'primary'} : {}))));
     wrap.replaceChildren(el('div', {class: 'row spread'}, heading('Kitchen', 'Orders update automatically'),
-      button('Sign out', event => act(event.currentTarget, async () => { await api('staff/logout', {}); login(); }))),
+      el('div', {class: 'row'},
+        button('Download Excel', () => { location.href = '/api/staff/history'; }),
+        button('Sign out', event => act(event.currentTarget, async () => { await api('staff/logout', {}); login(); })))),
       waiterAlerts, summaryBar, menuCtrl, feedback, tableGrid);
   }
 
