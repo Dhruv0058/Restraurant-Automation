@@ -677,10 +677,9 @@ let prevWaiterCalls = new Set();
         }
       }
       const seenWaiter = new Set(Object.keys(board.waiter_calls || {}));
-      if (!firstBoard) {
-        for (const t of seenWaiter) {
-          if (!prevWaiterCalls.has(t)) beepKitchenWaiter(t);
-        }
+      if (seenWaiter.size) {
+        const firstTable = [...seenWaiter][0];
+        beepKitchenWaiter(firstTable);
       }
       prevWaiterCalls = seenWaiter;
       firstBoard = false;
