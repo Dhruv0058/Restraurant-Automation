@@ -1,0 +1,129 @@
+[Special]
+Veg Thali|240||Karahi Paneer, Dal Makhni, Mix Veg., Mix Raita, Veg. Pulao, 3 Tandoori Roti. No customisation.
+[Vegetarian]
+Dal Makhni|175
+Dal Black Tarka (desi ghee)|190
+Dal Yellow Tarka (desi ghee)|190
+Chana Masala|200
+Chana Paneer|220
+Mix Veg.|185
+Palak Paneer|210
+Palak Kofta (2pc)|220
+Palak Mushroom|210
+Palak Corn|200
+Muttar Paneer|200
+Muttar Aloo|175
+Methi Malai Muttar|210
+Malai Kofta (2pc)|220
+Shahi Paneer|220
+Muttar Mushroom|210
+Cheese Tomato|240
+Dum Aloo Kashmiri|240
+Zeera Aloo|175
+Punjabi Shahi Paneer|240
+Paneer Bhurji|265
+[Special Veg]
+Karahi Paneer|265
+Paneer Butter Masala|265
+Paneer Tikka Butter Masala|275
+Paneer Taka-Tak|265
+Paneer Makhni|265
+Paneer Do Piyaza|265
+Paneer Lajwab|265
+Methi Malai Paneer|265
+Mushroom Masala|265
+Mushroom Do Piyaza|265
+Soya Karahi Chap|265
+Soya Butter Masala|265
+Soya Malai Chap Gravy|265
+Kaju Curry|265
+Kaju Khumb Curry|275
+Navratan Korma|275
+Malai Mushroom|265
+[Chapati]
+Tandoori Roti|20
+Tandoori Butter Roti|25
+Missi Roti|40
+Punjabi Missi Roti|45
+Butter Naan|45
+Plain Naan|40
+Garlic Naan|50
+Chilli Garlic Naan|55
+Methi Paratha|45
+Paratha Lachha|40
+Cheese Naan With Gravy|210
+Cheese Naan|110
+[Rice]
+Plain Rice|90
+Zeera Rice|110
+Veg. Pulao|130
+Cheese Pulao|155
+Pease Pulao|140
+Kashmiri Pulao|140
+Veg. Biryani|165
+Mushroom Paneer Biryani|175
+Katani Biryani (Special)|200
+[Raita / Salad]
+Mix Raita|80
+Pineapple Raita|130
+Onion Salad|50
+Green Salad|60
+Papad|15
+Peanut Masala|70
+Peanut Masala Papad|80
+Masala Papad|45
+[Chinese Snacks]
+French Fries|100
+Soya Chilli (Dry)|200
+Cheese Chilli|240|Dry,Gravy
+Mushroom Chilli|220|Dry,Gravy
+Baby Corn Chilli|210|Dry,Gravy
+Veg. Manchurian|190|Dry,Gravy
+Cheese Manchurian|230|Dry,Gravy
+Cheese Lolipop|220
+Veg. Cocktail Kabab|210
+Honey Chilli Potato|160
+Honey Chilli Couli Flower|175
+Cheese Fingers|200
+Mushroom Duplex|200
+Paneer Duplex|230
+Cheese Sixty Five|230
+Veg. Bullets|190
+Golden Fried Baby Corn|160
+Veg. American Chopsey|180
+Corn Salt'n'Pepper|140
+Spring Roll|165
+Veg. Fried Rice|175
+[Noodles]
+Veg. Noodles|140
+Cheese Noodles|165
+Hakka Noodles|170
+Chilli Garlic Noodles|160
+Singapuri Noodles|170
+[Tandoori Snacks]
+Soya Chap (Full)|200|Achari,Masala,Malai,Afgani
+Soya Chap (Half)|110|Achari,Masala,Malai,Afgani
+Paneer Tikka|240
+Paneer Malai Tikka|245
+Mushroom Tikka|200
+[Pasta]
+Red Souse Pasta|210
+White Souse Pasta|200
+[Soups]
+Veg. Clear Soup|65
+Manchow Soup|85
+Sweet Corn Soup|90
+Lemon Coriander Soup|100
+Hot & Sour Soup|90
+Tomato Soup|85
+[Beverages]
+Lassi Namkeen (1ltr.)|90
+Lassi Sweet (1ltr.)|110
+Lassi (Per Glass)|50
+Fresh Lime Soda|50
+Milk Badam|70
+Kheer Box|70
+Ice Cream|MRP
+Cold Drink|MRP
+Mineral Water|MRP
+
