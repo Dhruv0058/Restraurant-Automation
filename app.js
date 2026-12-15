@@ -263,7 +263,9 @@ async function menu() {
           const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, {enableHighAccuracy: true, timeout: 6000}));
           payload.lat = pos.coords.latitude;
           payload.lon = pos.coords.longitude;
-        } catch {}
+        } catch {
+          return announce('Please allow Location permission to place an order.');
+        }
       }
       try {
         const result = await api(path, payload);

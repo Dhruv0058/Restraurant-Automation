@@ -270,8 +270,10 @@ if os.getenv('KATANI_TEST_LAT') and os.getenv('KATANI_TEST_LON'):
     ALLOWED_ZONES.append((float(os.getenv('KATANI_TEST_LAT')), float(os.getenv('KATANI_TEST_LON')), 50.0))
 
 def check_geofence(lat, lon):
+    if os.getenv('KATANI_GEOFENCE') == '0':
+        return True
     if lat is None or lon is None:
-        return not os.getenv('KATANI_GEOFENCE')
+        return False
     return any(haversine_m(float(lat), float(lon), zlat, zlon) <= rad for zlat, zlon, rad in ALLOWED_ZONES)
     r = 6371000
     p1, p2 = math.radians(lat1), math.radians(lat2)
