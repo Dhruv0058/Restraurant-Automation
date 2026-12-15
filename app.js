@@ -241,7 +241,17 @@ async function menu() {
     const cPhone = el('input', {type: 'tel', placeholder: 'Contact number', value: localStorage.getItem('katani-cphone') || '', maxlength: 20});
     cName.addEventListener('input', () => localStorage.setItem('katani-cname', cName.value));
     cPhone.addEventListener('input', () => localStorage.setItem('katani-cphone', cPhone.value));
-    panel.append(el('ul', {}, ...rows),
+    const upsellIds = ['butter-naan', 'boondi-raita', 'sweet-lassi'];
+    const upsells = upsellIds.map(id => model.menu.find(m => m.id === id && m.available && m.price !== null)).filter(Boolean);
+    const upsellRow = upsells.length ? el('div', {style: 'margin-block:.6rem'},
+      el('small', {}, 'Add with your meal:'),
+      el('div', {class: 'row', style: 'margin-top:.3rem'}, ...upsells.map(u =>
+        button('+ ' + u.name + ' (' + money(u.price) + ')', () => {
+          cart.push({id: u.id, variant: u.variants[0] || '', quantity: 1, note: ''});
+          persist();
+          showCart();
+        })))) : '';
+    panel.append(el('ul', {}, ...rows), upsellRow,
       el('label', {}, 'Your name', cName),
       el('label', {}, 'Contact number', cPhone),
       el('p', {class: 'row spread'}, 'Total', el('strong', {}, money(total))));
@@ -377,19 +387,49 @@ async function receipt() {
         (unavail ? ' · Unavailable (₹0)' : ' · ' + money(line.price * line.quantity)));
     }));
     bill.append(summary, el('p', {}, el('strong', {}, 'Total ' + money(model.bill.total))),
-      el('p', {}, 'GST included · Demo receipt'),
       button('Download bill', () => {
-        const text = [
-          'Katani Vaishno Dhaba · Nabha',
-          'Table ' + model.table + ' · Demo Bill',
-          '----------------------------------------',
-          ...model.bill.lines.map(l => `${l.quantity} x ${l.name}${l.variant ? ' (' + l.variant + ')' : ''} - ${l.available === false ? 'Unavailable (Rs.0)' : 'Rs.' + (l.price * l.quantity)}`),
-          '----------------------------------------',
-          'Total: Rs.' + model.bill.total + ' (GST included)'
-        ].join('\n');
+        const w = 540, h = 960;
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#E5E5E5';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#1F2421';
+        ctx.textAlign = 'center';
+        ctx.font = 'italic 600 30px Georgia, serif';
+        ctx.fillText('Katani Vaishno Dhaba', w / 2, 76);
+        ctx.font = '500 18px system-ui, sans-serif';
+        ctx.fillStyle = '#5C6460';
+        ctx.fillText('Circular Road, Mehs Gate · Nabha', w / 2, 108);
+        ctx.fillText('Table ' + model.table + ' · Bill Receipt', w / 2, 138);
+        ctx.strokeStyle = 'rgba(31, 36, 33, 0.2)';
+        ctx.beginPath(); ctx.moveTo(48, 165); ctx.lineTo(w - 48, 165); ctx.stroke();
+        let y = 210;
+        ctx.textAlign = 'left';
+        for (const l of model.bill.lines) {
+          if (y > 800) break;
+          const unavail = l.available === false;
+          ctx.fillStyle = unavail ? '#7A827E' : '#1F2421';
+          ctx.font = '500 20px system-ui, sans-serif';
+          const label = `${l.quantity} x ${l.name}${l.variant ? ' (' + l.variant + ')' : ''}`;
+          ctx.fillText(label.slice(0, 28), 48, y);
+          ctx.textAlign = 'right';
+          ctx.font = '700 21px system-ui, sans-serif';
+          ctx.fillText(unavail ? 'Rs.0' : 'Rs.' + (l.price * l.quantity), w - 48, y);
+          ctx.textAlign = 'left';
+          y += 40;
+        }
+        ctx.strokeStyle = 'rgba(31, 36, 33, 0.25)';
+        ctx.beginPath(); ctx.moveTo(48, h - 130); ctx.lineTo(w - 48, h - 130); ctx.stroke();
+        ctx.fillStyle = '#1F2421';
+        ctx.font = '700 21px system-ui, sans-serif';
+        ctx.fillText('Total Bill', 48, h - 82);
+        ctx.textAlign = 'right';
+        ctx.font = '700 22px system-ui, sans-serif';
+        ctx.fillText('Rs.' + model.bill.total, w - 48, h - 82);
         const a = document.createElement('a');
-        a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(text);
-        a.download = 'Katani-Bill-Table-' + model.table + '.txt';
+        a.href = c.toDataURL('image/png');
+        a.download = 'Katani-Bill-Table-' + model.table + '.png';
         document.body.append(a);
         a.click();
         a.remove();
@@ -584,8 +624,18 @@ async function staff() {
             }), {class: 'primary'}));
           } else {
             ticket.append(lineList(order.lines, true));
-            if (order.step < 3) ticket.append(action(nextSteps[order.step],
+            const rowBtns = el('div', {class: 'row'});
+            if (order.step < 3) rowBtns.append(action(nextSteps[order.step],
               {action: 'advance', order: order.id, step: order.step}, {class: 'primary'}));
+            rowBtns.append(button('Print KOT', () => {
+              const w = window.open('', '_blank', 'width=340,height=520');
+              if (!w) return;
+              const itemsHtml = order.lines.filter(l => l.available !== false).map(l =>
+                `<div><b>${l.quantity}x ${l.name}</b>${l.variant ? ' (' + l.variant + ')' : ''}${l.note ? '<br><i>Note: ' + l.note + '</i>' : ''}</div>`).join('');
+              w.document.write(`<!doctype html><html><body style="font:14px monospace;width:58mm;margin:8px"><h3>KOT · Table ${table.number}</h3><p>${formatTime(order.created)}</p><hr>${itemsHtml}<hr><script>window.print();window.close();<\/script></body></html>`);
+              w.document.close();
+            }));
+            ticket.append(rowBtns);
           }
           tableCard.append(ticket);
         }
@@ -613,10 +663,16 @@ async function staff() {
     const activeTables = board.tables.filter(t => t.state !== 'available').length;
     const pendingOrders = board.tables.reduce((s, t) => s + t.orders.filter(o => o.step < 3).length, 0);
     const liveTotal = board.tables.reduce((s, t) => s + (t.visit ? t.total : 0), 0);
+    const dishCounts = {};
+    for (const t of board.tables) for (const o of t.orders) for (const l of o.lines) {
+      if (l.available !== false) dishCounts[l.name] = (dishCounts[l.name] || 0) + l.quantity;
+    }
+    const topDishes = Object.entries(dishCounts).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n, q]) => `${n} (${q})`).join(', ');
     const summaryBar = el('div', {class: 'row', style: 'margin-bottom: 1.2rem'},
       el('span', {class: 'pill'}, 'Active tables: ' + activeTables),
       el('span', {class: 'pill'}, 'Pending orders: ' + pendingOrders),
-      el('span', {class: 'pill'}, 'Live total: ' + money(liveTotal)));
+      el('span', {class: 'pill'}, 'Live total: ' + money(liveTotal)),
+      topDishes ? el('span', {class: 'pill'}, 'Top: ' + topDishes) : '');
     const waiterAlerts = Object.keys(board.waiter_calls || {}).length
       ? el('div', {class: 'unavail-banner'},
           el('h2', {}, 'Waiter requested'),
