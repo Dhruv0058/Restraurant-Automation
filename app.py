@@ -80,7 +80,8 @@ def initialize():
             if column not in columns:
                 db.execute(f"ALTER TABLE orders ADD COLUMN {column} TEXT NOT NULL DEFAULT ''")
         for number in range(1, 11):
-            db.execute('INSERT OR IGNORE INTO tables VALUES (?,?)', (number, key()))
+            tok = hashlib.sha256(f'katani-nabha-table-{number}'.encode()).hexdigest()[:24]
+            db.execute('INSERT OR IGNORE INTO tables VALUES (?,?)', (number, tok))
             db.execute("""INSERT OR IGNORE INTO floor VALUES (?,COALESCE(
                 (SELECT 'occupied' FROM visits WHERE table_no=? AND closed IS NULL),'available'))""",
                        (number, number))
