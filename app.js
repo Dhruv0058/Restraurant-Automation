@@ -656,7 +656,7 @@ function beepKitchenWaiter(tableNo) {
 }
 
 const seenOrders = new Set();
-let prevWaiterCalls = new Set();
+let prevWaiterCalls = new Map();
   const itemChecks = new Map();
   let firstBoard = true;
 
@@ -676,12 +676,14 @@ let prevWaiterCalls = new Set();
           }
         }
       }
-      const seenWaiter = new Set(Object.keys(board.waiter_calls || {}));
-      if (seenWaiter.size) {
-        const firstTable = [...seenWaiter][0];
-        beepKitchenWaiter(firstTable);
+      const calls = board.waiter_calls || {};
+      const nextWaiter = new Map(Object.entries(calls));
+      if (!firstBoard) {
+        for (const [t, ts] of nextWaiter) {
+          if (prevWaiterCalls.get(t) !== ts) beepKitchenWaiter(t);
+        }
       }
-      prevWaiterCalls = seenWaiter;
+      prevWaiterCalls = nextWaiter;
       firstBoard = false;
       for (const tableNo of newTables) beepKitchenTable(tableNo);
       const serial = JSON.stringify(board);
