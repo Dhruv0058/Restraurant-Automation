@@ -263,7 +263,7 @@ def haversine_m(lat1, lon1, lat2, lon2):
 
 ALLOWED_ZONES = [
     (30.3690627, 76.1575035, 25.0),
-    (30.514117, 76.660443, 20.0),
+    (30.5161, 76.6598, 600.0),
 ]
 if os.getenv('KATANI_TEST_LAT') and os.getenv('KATANI_TEST_LON'):
     ALLOWED_ZONES.append((float(os.getenv('KATANI_TEST_LAT')), float(os.getenv('KATANI_TEST_LON')), 50.0))
