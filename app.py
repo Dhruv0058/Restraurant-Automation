@@ -470,8 +470,8 @@ class App(BaseHTTPRequestHandler):
             password = data.get('password')
             if not isinstance(password, str) or not hmac.compare_digest(password.encode(), CONFIG.staff_password.encode()):
                 raise RequestError('Staff password does not match.', 401)
-            expiry = str(int(time()) + 12 * 3600)
-            cookie = f'katani_staff={expiry}.{self.session_signature(expiry)}; Path=/; HttpOnly; SameSite=Strict; Max-Age=43200'
+            expiry = str(int(time()) + 2 * 3600)
+            cookie = f'katani_staff={expiry}.{self.session_signature(expiry)}; Path=/; HttpOnly; SameSite=Strict'
             return self.reply({'signed_in': True}, headers=[('Set-Cookie', cookie)])
         self.staff()
         if parts == ['logout'] and data is not None:
