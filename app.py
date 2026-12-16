@@ -244,6 +244,7 @@ LOGIN_ATTEMPTS = {}
 POST_RATE = {}
 WAITER_CALLS = {}
 SOLD_OUT = set()
+STAFF_SESSIONS = {}
 
 def check_rate(bucket, ip, limit, window):
     now_t = time()
@@ -269,12 +270,30 @@ ALLOWED_ZONES = [
 if os.getenv('KATANI_TEST_LAT') and os.getenv('KATANI_TEST_LON'):
     ALLOWED_ZONES.append((float(os.getenv('KATANI_TEST_LAT')), float(os.getenv('KATANI_TEST_LON')), 50.0))
 
-def check_geofence(lat, lon):
+def check_geofence(lat, lon, accuracy=None, gps_ts=None):
     if os.getenv('KATANI_GEOFENCE') == '0':
         return True
     if lat is None or lon is None:
         return False
+    if accuracy is not None and float(accuracy) > 250.0:
+        return False
+    if gps_ts is not None and abs(time() * 1000 - float(gps_ts)) > 300000:
+        return False
     return any(haversine_m(float(lat), float(lon), zlat, zlon) <= rad for zlat, zlon, rad in ALLOWED_ZONES)
+
+def check_ip_clean(ip):
+    key = os.getenv('PROXYCHECK_API_KEY', '').strip()
+    if not key or ip.startswith(('127.', '10.', '192.168.', '::1')):
+        return True
+    try:
+        url = f'https://proxycheck.io/v2/{ip}?key={key}&vpn=1'
+        with urllib.request.urlopen(url, timeout=2) as r:
+            res = json.loads(r.read().decode())
+            if res.get(ip, {}).get('proxy') == 'yes':
+                return False
+    except Exception:
+        pass
+    return True
     r = 6371000
     p1, p2 = math.radians(lat1), math.radians(lat2)
     dp, dl = math.radians(lat2 - lat1), math.radians(lon2 - lon1)
@@ -365,10 +384,17 @@ class App(BaseHTTPRequestHandler):
                 data = self.body()
                 db.execute('BEGIN IMMEDIATE')
             if parts == ['api', 'check-location'] and is_post:
-                if not check_geofence(data.get('lat'), data.get('lon')):
+                ip = self.client_address[0]
+                if not check_rate(POST_RATE, ip, 30, 60):
+                    raise RequestError('Too many location checks. Slow down.', 429)
+                if not check_ip_clean(ip):
+                    raise RequestError('Please turn off your VPN or Proxy to place an order.', 403)
+                if not check_geofence(data.get('lat'), data.get('lon'), data.get('accuracy'), data.get('gps_ts')):
                     raise RequestError('Orders can only be placed inside Katani Vaishno Dhaba.', 403)
                 return self.reply({'allowed': True})
             if parts == ['api', 'call-waiter'] and is_post:
+                if not check_rate(POST_RATE, self.client_address[0], 10, 60):
+                    raise RequestError('Waiter already notified. Please wait a moment.', 429)
                 t = data.get('table')
                 if type(t) is not int or not 1 <= t <= 10:
                     raise RequestError('Invalid table.')
@@ -428,7 +454,9 @@ class App(BaseHTTPRequestHandler):
             raise RequestError('This bill is closed. Ask staff to open a new sitting.', 409)
         lines = order_lines(raw)
         receipt = key()
-        if not check_geofence(data.get('lat'), data.get('lon')):
+        if not check_ip_clean(self.client_address[0]):
+            raise RequestError('Please turn off your VPN or Proxy to place an order.', 403)
+        if not check_geofence(data.get('lat'), data.get('lon'), data.get('accuracy'), data.get('gps_ts')):
             raise RequestError('Orders can only be placed inside Katani Vaishno Dhaba.', 403)
         cname = str(data.get('customer_name', '')).strip()[:80]
         cphone = str(data.get('customer_phone', '')).strip()[:20]

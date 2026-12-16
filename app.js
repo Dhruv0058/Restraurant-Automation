@@ -131,7 +131,7 @@ async function menu() {
   if (location.protocol === 'https:' && navigator.geolocation) {
     try {
       const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, {enableHighAccuracy: true, timeout: 8000}));
-      await api('check-location', {lat: pos.coords.latitude, lon: pos.coords.longitude});
+      await api('check-location', {lat: pos.coords.latitude, lon: pos.coords.longitude, accuracy: pos.coords.accuracy, gps_ts: pos.timestamp});
     } catch (e) {
       app.replaceChildren(heading('Location required', e?.message || 'Please allow Location permission inside Katani Vaishno Dhaba to view the menu.'));
       return;
@@ -272,6 +272,8 @@ async function menu() {
           const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, {enableHighAccuracy: true, timeout: 6000}));
           payload.lat = pos.coords.latitude;
           payload.lon = pos.coords.longitude;
+          payload.accuracy = pos.coords.accuracy;
+          payload.gps_ts = pos.timestamp;
         } catch {
           return announce('Please allow Location permission to place an order.');
         }
