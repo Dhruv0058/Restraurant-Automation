@@ -128,6 +128,15 @@ function randomID() {
 }
 
 async function menu() {
+  if (location.protocol === 'https:' && navigator.geolocation) {
+    try {
+      const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, {enableHighAccuracy: true, timeout: 8000}));
+      await api('check-location', {lat: pos.coords.latitude, lon: pos.coords.longitude});
+    } catch (e) {
+      app.replaceChildren(heading('Location required', e?.message || 'Please allow Location permission inside Katani Vaishno Dhaba to view the menu.'));
+      return;
+    }
+  }
   const path = 'table/' + encodeURIComponent(token);
   const model = await api(path);
   const validPhone = p => /^(?:\+?91[\s-]?)?[6-9]\d{9}$/.test(p.replace(/[\s-]/g, ''));

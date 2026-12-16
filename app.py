@@ -364,6 +364,10 @@ class App(BaseHTTPRequestHandler):
             if is_post:
                 data = self.body()
                 db.execute('BEGIN IMMEDIATE')
+            if parts == ['api', 'check-location'] and is_post:
+                if not check_geofence(data.get('lat'), data.get('lon')):
+                    raise RequestError('Orders can only be placed inside Katani Vaishno Dhaba.', 403)
+                return self.reply({'allowed': True})
             if parts == ['api', 'call-waiter'] and is_post:
                 t = data.get('table')
                 if type(t) is not int or not 1 <= t <= 10:
